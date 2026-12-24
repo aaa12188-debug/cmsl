@@ -7,6 +7,7 @@ import NodeShareDiagram from './components/NodeShareDiagram.vue'
 import ErrorFlow from './components/ErrorFlow.vue'
 import LammpsFlow from './components/LammpsFlow.vue'
 import OvitoLayers from './components/OvitoLayers.vue'
+import SiteLayout from './components/SiteLayout.vue'
 import HomePage from './components/HomePage.vue'
 import './custom.css'
 import './headings.css'
@@ -18,6 +19,7 @@ const diagrams = {
 
 export default {
   extends: DefaultTheme,
+  Layout: SiteLayout,
   enhanceApp({ app }) {
     for (const [name, component] of Object.entries(diagrams)) app.component(name, component)
   }

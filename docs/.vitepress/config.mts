@@ -70,12 +70,14 @@ const linkTemplateSections = {
 
 export default defineConfig({
   lang: 'zh-Hant',
-  title: '實驗室知識庫',
-  description: '實驗室主機使用、丟 Job 教學與常用排查手冊',
+  title: 'CMSL 實驗室知識庫',
+  description: '電腦分子模擬實驗室（CMSL）主機使用、丟 Job 教學與常用排查手冊',
   lastUpdated: true,
 
   head: [
-    ['meta', { name: 'theme-color', content: '#2563eb' }]
+    ['meta', { name: 'theme-color', content: '#2563eb' }],
+    // 記住左側選單上次是打開還是收起，在畫面出現前先套用，避免閃一下
+    ['script', {}, `try{if(localStorage.getItem('cmsl-sidebar-hidden')==='1')document.documentElement.classList.add('sidebar-hidden')}catch(e){}`]
   ],
 
   markdown: {
@@ -145,7 +147,7 @@ export default defineConfig({
     },
 
     footer: {
-      message: '實驗室內部操作手冊'
+      message: '電腦分子模擬實驗室（CMSL）內部操作手冊'
     }
   }
 })
