@@ -46,6 +46,7 @@ const sidebar = [
 // 讓 .sh 範本裡的【n】可以點，連到對應的說明；沒有列在這裡的就不加連結
 const templateLinks: Record<string, string> = {
   1: '#part-1',
+  2: '#part-2',
   3: '#part-3',
   4: '#part-4',
   5: '/lammps/input.html',

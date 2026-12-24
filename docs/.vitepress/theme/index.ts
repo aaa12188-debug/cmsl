@@ -1,7 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import ClusterDiagram from './components/ClusterDiagram.vue'
-import ParallelDiagram from './components/ParallelDiagram.vue'
+import CoresDiagram from './components/CoresDiagram.vue'
 import HomeworkDiagram from './components/HomeworkDiagram.vue'
 import NodeShareDiagram from './components/NodeShareDiagram.vue'
 import ErrorFlow from './components/ErrorFlow.vue'
@@ -13,7 +13,7 @@ import './custom.css'
 import './headings.css'
 
 const diagrams = {
-  ClusterDiagram, ParallelDiagram, HomeworkDiagram, NodeShareDiagram,
+  ClusterDiagram, CoresDiagram, HomeworkDiagram, NodeShareDiagram,
   ErrorFlow, LammpsFlow, OvitoLayers, HomePage
 }
 

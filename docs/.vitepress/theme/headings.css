@@ -1,19 +1,27 @@
-/* 大標題：置中、藍綠漸層 */
+/* 大標題：置中、藍綠漸層、整欄寬的粗底線 */
 .vp-doc h1 {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto 36px;
-  padding-bottom: 4px;
+  position: relative;
+  margin-bottom: 36px;
+  padding-bottom: 22px;
   text-align: center;
   font-size: 36px;
   line-height: 1.35;
-  background: linear-gradient(100deg, var(--vp-c-brand-1), #14b8a6);
+  background: linear-gradient(100deg, var(--vp-c-brand-1) 25%, #14b8a6 75%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
+.vp-doc h1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--vp-c-brand-1), #14b8a6);
+}
 .vp-doc h1 code { padding: 0; background: none; color: inherit; }
-.vp-doc h1.home-title { width: auto; background: none; color: var(--vp-c-text-1); }
 @media (max-width: 640px) { .vp-doc h1 { font-size: 28px; } }
 
 /* 區塊標題：上方有分隔線把區塊隔開，標題文字有底線 */

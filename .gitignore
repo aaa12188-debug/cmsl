@@ -7,3 +7,4 @@ reference/
 .DS_Store
 Thumbs.db
 Claude outputs/
+*.timestamp-*.mjs
