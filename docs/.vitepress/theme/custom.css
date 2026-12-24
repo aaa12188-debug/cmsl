@@ -112,5 +112,14 @@
   .sidebar-toggle { left: calc((100vw - (var(--vp-layout-max-width) - 64px)) / 2 + var(--vp-sidebar-width) - 90px); }
 }
 
+/* ---------- 名詞表：左欄淡藍底 ---------- */
+.vp-doc .terms thead { display: none; }
+.vp-doc .terms table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--vp-c-divider); border-radius: 14px; overflow: hidden; }
+.vp-doc .terms tr { background: none; border: 0; }
+.vp-doc .terms td { padding: 12px 18px; border: 0; font-size: 15px; line-height: 1.7; }
+.vp-doc .terms tr + tr td { border-top: 1px solid var(--vp-c-divider); }
+.vp-doc .terms td:first-child { width: 110px; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); font-weight: 700; text-align: center; white-space: nowrap; }
+.vp-doc .terms td:first-child code { padding: 0; background: none; font-size: 15px; }
+
 /* ---------- 版面小修飾 ---------- */
 .vp-doc .custom-block, .vp-doc div[class*='language-'] { border-radius: 14px; }
