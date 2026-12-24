@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const steps = [
-  { file: 'run.err', note: '空的或看不出原因，就看下一個' },
+  { file: 'run.err', note: '看不出原因就看下一個' },
   { file: 'N10.log', note: '找最後幾行的 ERROR' },
-  { file: 'log.lammps', note: '看跑到第幾步、數值正不正常' }
+  { file: 'log.lammps', note: '看模擬進度和數值' }
 ]
 </script>
 

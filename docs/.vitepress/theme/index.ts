@@ -7,13 +7,13 @@ import NodeShareDiagram from './components/NodeShareDiagram.vue'
 import ErrorFlow from './components/ErrorFlow.vue'
 import LammpsFlow from './components/LammpsFlow.vue'
 import OvitoLayers from './components/OvitoLayers.vue'
-import HomeCards from './components/HomeCards.vue'
+import HomePage from './components/HomePage.vue'
 import './custom.css'
 import './headings.css'
 
 const diagrams = {
   ClusterDiagram, ParallelDiagram, HomeworkDiagram, NodeShareDiagram,
-  ErrorFlow, LammpsFlow, OvitoLayers, HomeCards
+  ErrorFlow, LammpsFlow, OvitoLayers, HomePage
 }
 
 export default {
