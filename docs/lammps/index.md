@@ -13,23 +13,12 @@ LAMMPS 是一套免費、開源的**粒子模擬軟體**，可以模擬原子、
 
 LAMMPS 沒有一般軟體的操作視窗。你要準備好文字檔，告訴它「系統長什麼樣子、粒子之間怎麼作用、要跑多久」，它就會照著算，再把結果寫成檔案。
 
-```text
-準備好的檔案
-   in.lammps       模擬設定
-   system.data     起始結構
-        │
-        │  LAMMPS 計算
-        ▼
-跑完得到的檔案
-   log.lammps      溫度、能量等紀錄
-   *.lammpstrj     粒子座標軌跡
-   system_1.data   最後的結構
-```
+<LammpsFlow />
 
 - **`in.lammps`**：input 檔，最重要的檔案，內容請看[下一篇](./input)。
-- **`system.data`**：起始結構，記錄盒子大小和每個粒子的位置。
+- **`system.data`**：起始結構，記錄盒子大小和每個粒子的位置，請看[怎麼建立 system.data](./system-data)。
 - **`log.lammps`**：LAMMPS 自動產生的紀錄檔，跑失敗時的錯誤訊息通常在最後幾行。
-- **`*.lammpstrj`**：軌跡檔，可以用 OVITO 或 VMD 打開來看動畫。
+- **`*.lammpstrj`**：軌跡檔，可以[用 OVITO 打開](./ovito)來看動畫。
 
 除了 `in.lammps` 和 `log.lammps`，其他檔名都是在 input 檔裡自己設定的。
 
@@ -37,7 +26,7 @@ LAMMPS 沒有一般軟體的操作視窗。你要準備好文字檔，告訴它�
 
 準備好檔案後，用 `.sh` 腳本丟到子機去跑，請看[丟 Job 與 .sh 腳本](/linux/submit-job)。
 
-## 用 GPU 還是 CPU？
+## 用 GPU 還是 CPU？ {#gpu-cpu}
 
 LAMMPS 有 GPU 套件，但**不是每個功能都支援 GPU**。
 

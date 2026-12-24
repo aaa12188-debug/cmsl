@@ -2,7 +2,9 @@
 prev:
   text: '1. LAMMPS 是什麼？'
   link: '/lammps/'
-next: false
+next:
+  text: '3. 怎麼建立 system.data'
+  link: '/lammps/system-data'
 ---
 
 # 2. `in.lammps` 裡面有什麼
@@ -73,7 +75,8 @@ write_data      system_1.data       # 存下最後的結構
 
 ## 跑失敗時先看哪裡？
 
-1. 打開 `log.lammps`，看最後幾行有沒有 `ERROR`，通常會告訴你是哪一行指令出錯。
-2. 沒有 `log.lammps` 或看不出原因，再看 `run.err`。
+LAMMPS 的錯誤訊息會寫在 `log.lammps` 和 `資料夾名稱.log` 的最後幾行。找 `ERROR`，下面的 `Last input line` 就是出錯的那一行指令。
+
+看不出原因的話，請看 [Job 出錯了，要看哪個檔案？](/linux/submit-job#check-error)。
 
 準備好 `in.lammps` 之後，就可以回到[丟 Job 與 .sh 腳本](/linux/submit-job)把它丟出去跑。

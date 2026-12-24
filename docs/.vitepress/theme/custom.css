@@ -34,3 +34,33 @@
 .vp-doc a.template-link:hover {
   text-decoration: underline solid;
 }
+
+/* ---------- 可愛插圖共用樣式 ---------- */
+.doodle { margin: 16px 0 24px; overflow-x: auto; }
+.doodle svg { display: block; width: 100%; min-width: 600px; height: auto; }
+.doodle.hero-art { width: 100%; max-width: 340px; margin: 0 auto; }
+.doodle.hero-art svg { min-width: 0; }
+@media (max-width: 959px) { .doodle.hero-art { max-width: 260px; margin: 8px auto 32px; } }
+.doodle text { text-anchor: middle; fill: var(--vp-c-text-1); font-family: var(--vp-font-family-base); }
+.d-title { font-size: 17px; font-weight: 700; }
+.doodle .d-label { font-size: 15px; font-weight: 700; fill: var(--vp-c-brand-1); }
+.doodle .d-sub { font-size: 14px; fill: var(--vp-c-text-2); }
+.doodle .d-mono { font-size: 15px; font-weight: 600; font-family: var(--vp-font-family-mono), 'Noto Sans TC', 'Microsoft JhengHei'; }
+.d-box { stroke-width: 2.5; stroke-linejoin: round; }
+.d-box.green { fill: var(--vp-c-green-soft); stroke: var(--vp-c-green-2); }
+.d-box.indigo { fill: var(--vp-c-indigo-soft); stroke: var(--vp-c-indigo-2); }
+.d-box.yellow { fill: var(--vp-c-yellow-soft); stroke: var(--vp-c-yellow-2); }
+.d-box.red { fill: var(--vp-c-red-soft); stroke: var(--vp-c-red-2); }
+.d-box.gray { fill: var(--vp-c-bg-soft); stroke: var(--vp-c-text-3); }
+.d-box.plain { fill: none; stroke: var(--vp-c-divider); }
+.d-paper { fill: var(--vp-c-bg); stroke: var(--vp-c-divider); stroke-width: 1.5; }
+.d-dot { fill: var(--vp-c-text-1); }
+.d-line { fill: none; stroke: var(--vp-c-text-1); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.d-arrow { fill: none; stroke: var(--vp-c-text-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 8; }
+.d-divider { stroke: var(--vp-c-divider); stroke-width: 2; }
+
+/* ---------- 版面小修飾 ---------- */
+.VPFeature { border-radius: 18px !important; transition: transform 0.2s, border-color 0.2s; }
+.VPFeature:hover { transform: translateY(-3px); }
+.vp-doc .custom-block { border-radius: 14px; }
+.vp-doc div[class*='language-'] { border-radius: 14px; }
