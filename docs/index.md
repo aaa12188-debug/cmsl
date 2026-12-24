@@ -18,17 +18,21 @@ hero:
 
 features:
   - icon: 🧭
-    title: 1. 基本概念與常用指令
-    details: 了解 .1（GPU）與 .229（CPU）兩台主機、主機與子機的關係、R/Q/H 狀態判讀與容量提醒。
+    title: 1. 基本概念與操作介面
+    details: 了解 .1（GPU）與 .229（CPU）兩台主機、主機與子機的關係，以及怎麼用 SSH 連進主機。
     link: /linux/
   - icon: 🚀
     title: 2. 丟 Job 與 .sh 腳本
-    details: 以 LAMMPS 腳本為範例說明 sh XXX.sh 的原理、4 核與 8 核怎麼選，以及指定子機的時機。
+    details: 說明 .sh 腳本裡的每個部分、4 核與 8 核怎麼選、指定子機的時機，並附上完整範本與指令速查表。
     link: /linux/submit-job
   - icon: 🔎
     title: 3. 查詢空閒子機
-    details: 設定 checknode 一鍵找出沒當機又有空位的子機，自動相容 4 核與 8 核機器。
+    details: 設定 checknode 一鍵找出沒當機又有空位的子機。
     link: /linux/checknode
+  - icon: ⚛️
+    title: LAMMPS
+    details: LAMMPS 是什麼、in.lammps 裡面有什麼，以及新手教學資源。
+    link: /lammps/
   - icon: 🛠️
     title: 支線：進階與除錯參考
     details: 收錄排程卡在 Q、GPU/CPU 監控、/home 空間清理、權限修改與刪不掉檔案排查。

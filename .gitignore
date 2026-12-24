@@ -2,6 +2,7 @@ node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 raw_export/
+reference/
 *.zip
 .DS_Store
 Thumbs.db

@@ -1,5 +1,51 @@
 import { defineConfig } from 'vitepress'
 
+const sidebar = [
+  {
+    text: '主線：必學操作',
+    collapsed: false,
+    items: [
+      { text: '1. 基本概念與操作介面', link: '/linux/' },
+      { text: '2. 丟 Job 與 .sh 腳本', link: '/linux/submit-job' },
+      { text: '3. 查詢空閒子機（checknode）', link: '/linux/checknode' }
+    ]
+  },
+  {
+    text: 'LAMMPS',
+    collapsed: false,
+    items: [
+      { text: '1. LAMMPS 是什麼？', link: '/lammps/' },
+      { text: '2. in.lammps 裡面有什麼', link: '/lammps/input' }
+    ]
+  },
+  {
+    text: '支線：進階與除錯（參考用）',
+    collapsed: true,
+    items: [
+      { text: 'Job 卡在 Q 狀態排查', link: '/linux/pbs-troubleshooting' },
+      { text: 'GPU 與 CPU 監控', link: '/linux/gpu-cpu-monitoring' },
+      { text: '檔案、空間、權限與程序除錯', link: '/linux/files-and-processes' }
+    ]
+  }
+]
+
+// 讓 .sh 完整範本裡的【1】～【6】可以點回上方對應的說明（#part-1 ～ #part-6）
+const linkTemplateSections = {
+  name: 'link-template-sections',
+  line(node: any) {
+    if (!(this as any).source.includes('LAMMPS 丟 Job 範本')) return
+    const text = node.children.map((c: any) => c.children?.[0]?.value ?? '').join('')
+    const match = text.match(/^# 【(\d)】/)
+    if (!match) return
+    node.children = [{
+      type: 'element',
+      tagName: 'a',
+      properties: { href: `#part-${match[1]}`, class: 'template-link', title: '看這一段的說明' },
+      children: node.children
+    }]
+  }
+}
+
 export default defineConfig({
   lang: 'zh-Hant',
   title: '實驗室知識庫',
@@ -10,34 +56,19 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#2563eb' }]
   ],
 
+  markdown: {
+    codeTransformers: [linkTemplateSections as any]
+  },
+
   themeConfig: {
     nav: [
       { text: '首頁', link: '/' },
-      { text: 'Linux', link: '/linux/' }
+      { text: 'Linux', link: '/linux/' },
+      { text: 'LAMMPS', link: '/lammps/' }
     ],
 
-    sidebar: {
-      '/linux/': [
-        {
-          text: '主線：必學操作',
-          collapsed: false,
-          items: [
-            { text: '1. 基本概念與常用指令', link: '/linux/' },
-            { text: '2. 丟 Job 與 .sh 腳本', link: '/linux/submit-job' },
-            { text: '3. 查詢空閒子機（checknode）', link: '/linux/checknode' }
-          ]
-        },
-        {
-          text: '支線：進階與除錯（參考用）',
-          collapsed: true,
-          items: [
-            { text: 'Job 卡在 Q 狀態排查', link: '/linux/pbs-troubleshooting' },
-            { text: 'GPU 與 CPU 監控', link: '/linux/gpu-cpu-monitoring' },
-            { text: '檔案、空間、權限與程序除錯', link: '/linux/files-and-processes' }
-          ]
-        }
-      ]
-    },
+    // 兩個大項目共用同一份側邊選單
+    sidebar,
 
     search: {
       provider: 'local',

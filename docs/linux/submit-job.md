@@ -1,6 +1,6 @@
 ---
 prev:
-  text: '1. 基本概念與常用指令'
+  text: '1. 基本概念與操作介面'
   link: '/linux/'
 next:
   text: '3. 查詢空閒子機（checknode）'
@@ -9,153 +9,163 @@ next:
 
 # 2. 丟 Job 與 `.sh` 腳本
 
-平常在實驗室不是直接把計算程式跑在終端機上，而是透過 **`sh XXX.sh`** 這個腳本來自動打包設定、交給排程系統（PBS）派到子機去算。這頁說明它的通用原理、以實驗室最常用的 **LAMMPS** 腳本當範例，並介紹 4 核／8 核與指定節點的觀念。
+在實驗室不會直接在終端機上跑計算程式，而是用一個 `.sh` 腳本，把工作交給排程系統（PBS）派到子機去算。這頁先說明腳本裡有哪些東西，最後再給完整範本。
 
-## `sh XXX.sh` 的通用原理
+## `sh XXX.sh` 在做什麼？
 
-不管是跑 **LAMMPS**、NAMD 還是 Fortran，大家都會用一個 `.sh`（shell script）文字檔來把重複的步驟自動化。當你在終端機輸入：
+`.sh`（shell script）是一個文字檔，裡面寫好一連串指令。不管是跑 LAMMPS、NAMD 還是 Fortran 程式，都是用同樣的方式丟 Job：
 
 ```bash
 sh ntu_lammps.sh
-# 或依你的腳本檔名，例如：
-sh ntu_eq.sh
 ```
 
-系統就會依序幫你完成：
+執行後，腳本會依序：
 
-1. 切換到你的模擬資料夾（`cd`）。
-2. 清除上一次留下的舊 `run.err`、`.log` 與 `scripts.txt`，避免紀錄混在一起。
-3. 產生排程系統看得懂的設定檔 `scripts.txt`（包含 Job 名稱、子機與核心數、要執行的程式）。
-4. 最後執行 **`qsub scripts.txt`**，正式把 Job 送去排隊。
+1. 用 `cd` 進到你的模擬資料夾。
+2. 清掉上一次留下的 `run.err`、`.log` 與 `scripts.txt`。
+3. 產生排程系統看得懂的設定檔 `scripts.txt`（Job 名稱、用哪台子機、幾核心、要執行什麼程式）。
+4. 執行 `qsub scripts.txt`，正式把 Job 送去排隊。
 
-> **LAMMPS 是什麼？** LAMMPS 是一套開源且常用的**分子動力學（MD）模擬軟體**，可以用來模擬原子、高分子、流體等系統的動態行為，目前實驗室大部分成員都是使用 LAMMPS 進行計算。
+## 腳本裡有哪些東西
 
-## `.sh` 腳本範例解析（以 `ntu_lammps3.sh` 為例）
+以下以 LAMMPS 的腳本為例。還不知道 LAMMPS 是什麼的話，可以先看 [LAMMPS 是什麼？](/lammps/)。
 
-以下為實驗室實際使用的 LAMMPS 丟 Job 腳本範例，大概了解每個區塊在做什麼即可：
+### 【1】資料夾位置 {#part-1}
 
 ```bash
-#!/bin/bash
-
-declare -i i j n
-node=n2
-#node=node20.yjsheng.edu   # 想指定單一子機時改用這行
-title="n20"
-filename="${title}_y"
-homename0="/home/gavin/0912"
-temp=(1.0 0.9 0.8 0.7 0.6 0.5 0.4 0.3 0.2 0.1)
-num=${#temp[@]}
-
-# 依溫度產生對應的資料夾路徑
-declare -a homenames
-for (( j=0; j<num; j++ )); do
-    homenames[j]="$homename0/T=${temp[j]}/"
-done
-
-# 清掉舊的輸出檔與 scripts.txt
-cd "${homenames[0]}"
-rm -f "run.err" "$filename.log" "scripts.txt"
-
-# 產生 PBS 排程設定檔 scripts.txt
-{
-    echo "#!/bin/sh"
-    echo "#PBS -N $filename"
-    echo "#PBS -e run.err"
-    echo "#PBS -o $filename.log"
-    echo "#PBS -q n2"
-    echo "#PBS -l nodes=$node:ppn=4"
-    echo "echo \$(hostname)"
-    echo "echo \$(date)"
-} > "scripts.txt"
-
-# 依序接力跑每個溫度（下一個溫度會複製前一個輸出的 system_1.data）
-for (( n=0; n<num; n++ )); do
-    echo "cd ${homenames[n]}" >> "scripts.txt"
-
-    if [ "$n" -eq 0 ]; then
-        echo "echo 'Running simulation for T=1.0'" >> "scripts.txt"
-    else
-        prev_temp_dir="${homenames[n-1]}"
-        echo "cp ${prev_temp_dir}system_1.data system.data" >> "scripts.txt"
-    fi
-
-    echo "mpirun -np 4 lmp_mpi -sf gpu -pk gpu 1 -in in.equilibrium" >> "scripts.txt"
-done
-
-# 提交工作給 PBS 排程系統
-qsub scripts.txt
+base="/home/你的帳號/專案資料夾"
 ```
 
-### 各區塊重點整理
+每個模擬都放在自己的資料夾裡，`base` 是這些資料夾的上一層。例如：
 
-| 區塊 | 用途 | 你平常會改什麼 |
+```text
+/home/你的帳號/專案資料夾/      ← base
+├── N10/                       ← 一個資料夾就是一個模擬
+│   ├── in.lammps              ← LAMMPS 的 input 檔
+│   └── system.data            ← 起始結構
+└── N25/
+    ├── in.lammps
+    └── system.data
+```
+
+`in.lammps` 裡面要寫什麼，請看 [in.lammps 裡面有什麼](/lammps/input)。
+
+### 【2】指定子機（node） {#part-2}
+
+```bash
+node="n2"                      # 不指定：由排程系統自動分配
+node="node20.yjsheng.edu"      # 指定：只丟到 node20
+```
+
+平常用 `n2` 讓系統自動分配就好。以下兩種情況要自己指定：
+
+1. **要丟很多 Job 時，不要一次卡住一堆 node（非常重要！）**
+   子機是大家共用的。請把 Job 指定到同一台子機，讓後面的 Job **排在自己前面的 Job 後面**，把其他子機留給別人。
+2. **避開有問題的子機**
+   如果某台子機明顯壞掉、丟上去就是跑不動，可以先指定其他正常的子機，並通知實驗室負責維護的人去重開機或檢查。
+
+想知道哪台子機有空位，請看 [checknode 教學](./checknode)。
+
+### 【3】核心數：4 核還是 8 核？ {#part-3}
+
+```bash
+cores=4      # 或 cores=8
+```
+
+`.1` 和 `.229` 的子機都是 8 核心，兩邊都可以選擇丟 4 核或 8 核：
+
+| 丟法 | 一台子機可以同時跑 | 適合的情況 |
 | --- | --- | --- |
-| **`node=n2`** | 設定要丟到哪個佇列群組或指定子機 | 想指定單一子機時改成 `nodeXX.yjsheng.edu`（詳見下方） |
-| **`title` / `filename` / `homename0`** | 設定 Job 顯示名稱與工作資料夾根目錄 | 換成你的模擬名稱與 `/home/...` 路徑 |
-| **`temp=(...)` 與 `for` 迴圈** | 一次串聯多組參數（這裡是降溫流程） | 依你的模擬條件增減參數清單 |
-| **`rm -f ...`** | 先清掉舊的 `run.err`、`.log` 與 `scripts.txt` | 通常不用動 |
-| **`#PBS -N` / `-e` / `-o` / `-q` / `-l`** | 設定 Job 名稱、錯誤檔、輸出 log、佇列與核心數 | 確認 Job 名稱與 `ppn` 核心數 |
-| **`cp ... system.data`** | 把前一階段的結果複製到下一階段當初始結構 | 若不需要接力計算可視情況拿掉 |
-| **`mpirun -np 4 lmp_mpi ...`** | 實際執行 LAMMPS（`-sf gpu -pk gpu 1` 為啟用 GPU） | `-np` 數字要與 `ppn` 一致；`-in` 後面換成你的 input 檔 |
-| **`qsub scripts.txt`** | 正式把工作送進排程系統 | 不用改，有這行才會真的開始排隊 |
+| **4 核** | 2 個 Job | 有很多組要跑 |
+| **8 核** | 1 個 Job | 只有一組要跑，而且用 8 核真的比較快 |
 
-::: warning 注意：Job 名稱開頭只能是英文！
-`#PBS -N` 後面設定的 `jobname` **開頭必須是英文字母**（例如 `n20_y`、`eq34u`），不能用數字開頭，否則排程系統可能會退件或報錯。
+::: tip 核心數不是越多越好
+用 8 核通常不會剛好快兩倍，所以**拆成兩個 4 核同時跑，整體有時候反而比較快做完**。但這沒有標準答案，會隨系統大小和模擬設定而不同，建議兩種都短跑一下，比較看看速度。
 :::
 
-## 4 核還是 8 核？怎麼選擇？
+### 【4】執行 LAMMPS 的指令 {#part-4}
 
-兩台主機對應的子機配置不同：
+**整個腳本裡，真正在執行 LAMMPS 的就是這一行**，其他部分都是在處理丟 Job。用 GPU 和只用 CPU 的寫法不同：
 
-- **`.229`（CPU）**：每台子機只能丟 **4 核**（`ppn=4`）。
-- **`.1`（GPU）**：每台子機可以丟 **4 核**（`ppn=4`）或 **8 核**（`ppn=8`）。
+```bash
+# 用 GPU 跑（.1）
+mpirun -np 4 lmp_mpi -sf gpu -pk gpu 1 -in in.lammps
 
-::: tip 觀念提醒：核心數不是越多越好！
-有時候把工作**拆成兩個 4 核同時跑**，整體完成的時間反而比單一 8 核更短；但也有些較大的模擬系統用 8 核表現更好。實際效能取決於系統大小、軟體與平行化設定，沒有標準答案，建議自行實測或向學長姐詢問經驗。
+# 只用 CPU 跑（.229，或是你用的功能不支援 GPU）
+mpirun -np 4 lmp_mpi -in in.lammps
+```
+
+| 寫法 | 意思 |
+| --- | --- |
+| `mpirun -np 4` | 用 4 個核心一起跑（範本裡會自動跟【3】的 `cores` 一致） |
+| `lmp_mpi` | LAMMPS 的執行檔 |
+| `-sf gpu` | 有 GPU 版本的功能，就自動改用 GPU 版本 |
+| `-pk gpu 1` | 使用 1 張顯示卡 |
+| `-in in.lammps` | 指定 input 檔 |
+
+::: tip 不是跑 LAMMPS？
+把這一行換成你的程式的執行指令就好，例如 Fortran 編譯好的程式是 `./程式名稱.exe`，其他流程都一樣。
 :::
 
-（記得腳本裡 `mpirun -np X` 的數字也要跟著 `ppn=X` 同步調整。）
+### 【5】產生 `scripts.txt` 並送出 {#part-5}
 
-## ⭐ 重要：怎麼指定節點（子機）？什麼時候該指定？
+這一段是固定流程，**通常不用改**。它會把下面這些內容寫進 `scripts.txt`，再用 `qsub` 送出：
 
-在腳本中調整 `node=`（或直接改 `#PBS -l` 這一行）：
+| 內容 | 意思 |
+| --- | --- |
+| `#PBS -N` | Job 名稱，也就是 `qstat` 上看到的名字（範本直接用資料夾名稱） |
+| `#PBS -e` | 錯誤訊息存到哪個檔案，**Job 失敗時先看這個 `run.err`** |
+| `#PBS -o` | 輸出紀錄存到哪個檔案 |
+| `#PBS -q` | 丟到哪個佇列 |
+| `#PBS -l` | 用哪台子機（`nodes`）、幾核心（`ppn`） |
+| `hostname`、`date` | 記錄在哪台子機跑、什麼時候開始 |
 
-```bash
-# 交給排程系統從 n2 群組中自動分配（不鎖定特定子機）
-node=n2
-# 或：
-#PBS -l nodes=n2:ppn=4
+::: warning Job 名稱開頭只能是英文！
+Job 名稱**開頭必須是英文字母**（例如 `N10`），不能用數字開頭。範本是直接拿資料夾名稱當 Job 名稱，所以資料夾名稱也要用英文開頭。
+:::
 
-# 指定單一子機（例如 node20）
-node=node20.yjsheng.edu
-# 或：
-#PBS -l nodes=node20.yjsheng.edu:ppn=4
-```
+### 【6】丟 Job：一次一個，或用迴圈 {#part-6}
 
-### 什麼時候應該指定子機？
-
-1. **避免一次卡住一堆 node（非常重要！）**
-   機房資源是大家共用的，如果要丟很多個工作，**不要一次把好幾台子機都佔滿**。可以將後續的工作指定到同一台子機，讓它們**排在自己前面的 Job 後面**依序執行，把其他空位留給實驗室其他人。
-2. **避開明顯異常的子機**
-   如果發現某台子機壞掉、工作丟上去一直跑不動，可以先指定其他正常的子機來避開它，同時記得通知實驗室負責維護的同學去重開機或檢查。
-
-不確定目前哪台子機有空位？請看下一篇的 [`checknode` 教學](./checknode)。
-
-## 丟完 Job 後的常用檢查與取消指令
+**大部分時候一次丟一個就好**，引號裡填資料夾名稱：
 
 ```bash
-# 查看目前提交到排程系統（PBS）的工作狀態
-qstat
-
-# 查看排程中的工作，並顯示被分配到哪些子機（nodes）
-qstat -n
-
-# 列出目前異常（down）的子機狀態（想看可用空位請用 checknode）
-pbsnodes -l
-
-# 刪除／取消單一指定的 Job（換成你的編號）
-qdel <jobID>
-
-# 一次連續刪除一段區間的 Job（刪除前先用 qstat 確認編號範圍）
-seq 29453 29487 | xargs qdel
+submit_job "N10"
 ```
+
+要一次丟很多個時，才用迴圈。有兩種寫法：
+
+```bash
+# 迴圈一：資料夾名稱有連續編號（N1、N2、N3、N4、N5）
+for (( k=1; k<=5; k=k+1 )); do
+    submit_job "N${k}"
+done
+
+# 迴圈二：自己列出資料夾名稱
+for name in N10 N25 water_test; do
+    submit_job "$name"
+done
+```
+
+迴圈跑幾次就會丟幾個 Job，所以用迴圈前，請先看[【2】指定子機](#part-2)，不要一次佔滿一堆 node。
+
+## 完整範本
+
+點範本裡有底線的【1】～【6】，可以跳回上面對應的說明。
+
+<a href="/files/ntu_lammps.sh" download>⬇ 下載 ntu_lammps.sh</a>
+
+<<< @/public/files/ntu_lammps.sh{bash}
+
+## 常用指令速查表 {#commands}
+
+丟完 Job 之後，平常最常用的就是這幾個：
+
+| 指令 | 說明 |
+| --- | --- |
+| `sh ntu_lammps.sh` | 執行腳本並丟 Job（換成你的檔名） |
+| `qstat` | 查看目前所有 Job 的狀態 |
+| `qstat -n` | 同上，並顯示每個 Job 分配到哪台子機 |
+| `qdel <jobID>` | 刪除指定編號的 Job |
+| `seq 29453 29487 \| xargs qdel` | 一次刪除一段連續編號的 Job（刪除前先用 `qstat` 確認編號範圍） |
+| `checknode` | 列出還有空位的子機與剩餘核心數（要先設定，見[第 3 篇](./checknode)） |
+| `pbsnodes -l` | 列出異常（`down`）的子機，沒有顯示東西就代表都正常 |

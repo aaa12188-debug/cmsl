@@ -35,17 +35,9 @@ comment = Not Running: Draining system to allow starving job to run
 
 ## 3. 怎麼解決？
 
-### 方法一：直接手動啟動單一 Job
+這需要由管理員（`root`）關閉防飢餓機制。如果你不是管理員，請把上面查到的 `comment` 告訴負責維護的人。
 
-不用改系統設定，直接對你想跑的 Job 下：
-
-```bash
-qrun <jobID>
-```
-
-### 方法二：關閉防飢餓凍結機制（管理員用，需 `root`）
-
-如果這個問題一直重複發生，管理員可以調整 `pbs_sched` 設定檔：
+管理員可以調整 `pbs_sched` 設定檔：
 
 ```bash
 # 1. 查看目前與 starving 相關的設定
@@ -62,5 +54,5 @@ systemctl restart pbs_sched
 ```
 
 ::: warning 注意
-方法二會影響整個機房的排程行為，修改前請先跟管理員確認，並保留 `.bak` 備份檔方便日後還原。
+這個修改會影響整個機房的排程行為，修改前請先跟管理員確認，並保留 `.bak` 備份檔方便日後還原。
 :::
