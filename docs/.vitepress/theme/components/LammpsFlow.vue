@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Face from './Face.vue'
 const input = [
   { name: 'in.lammps', note: '模擬設定', y: 62 },
   { name: 'system.data', note: '起始結構', y: 142 }
@@ -23,8 +22,7 @@ const output = [
       <path d="M204 174 C230 172 246 158 272 150" class="d-arrow" /><path d="M260 146 L274 149 L265 160" class="d-line" />
 
       <rect x="292" y="82" width="150" height="110" rx="24" class="d-box indigo" />
-      <Face :x="367" :y="118" :s="1.7" />
-      <text x="367" y="174" class="d-title">LAMMPS</text>
+      <text x="367" y="143" class="d-title">LAMMPS</text>
 
       <path d="M456 118 C486 104 496 66 532 58" class="d-arrow" /><path d="M520 53 L534 57 L525 68" class="d-line" />
       <path d="M456 137 H532" class="d-arrow" /><path d="M523 129 L533 137 L523 145" class="d-line" />

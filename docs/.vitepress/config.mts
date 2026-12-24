@@ -13,7 +13,7 @@ const sidebar = [
     ]
   },
   {
-    text: '安裝設定（兩台主機各做一次）',
+    text: '安裝設定（各做一次）',
     collapsed: false,
     items: [
       { text: '建立帳號', link: '/setup/account' },

@@ -1,0 +1,2 @@
+# 一律用 Linux 的換行格式，避免 .sh 下載後在主機上不能跑
+* text=auto eol=lf

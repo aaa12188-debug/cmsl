@@ -1,0 +1,6 @@
+/* 標題邊框 */
+.vp-doc h1 { width: fit-content; max-width: 100%; margin-bottom: 28px; padding: 14px 24px; border: 2px solid var(--vp-c-brand-1); border-radius: 16px; background: var(--vp-c-bg); box-shadow: 6px 6px 0 var(--vp-c-brand-soft); }
+.vp-doc h1.home-title { width: auto; }
+.vp-doc h2 { width: fit-content; max-width: 100%; margin: 52px 0 20px; padding: 8px 18px; border: 2px solid var(--vp-c-brand-1); border-radius: 12px; background: var(--vp-c-bg); box-shadow: 4px 4px 0 var(--vp-c-brand-soft); }
+.vp-doc h2 .header-anchor { top: 8px; margin-left: -1.6em; }
+.vp-doc h3 { width: fit-content; max-width: 100%; padding: 0 6px 1px; background: linear-gradient(transparent 60%, var(--vp-c-brand-soft) 60%); }
